@@ -27,6 +27,12 @@ const gradeOf=id=>GRADES.find(g=>g.id===id)||GRADES[0];
 const subjs=(g)=>SUBJECTS.filter(s=>(s.grade||"s1st")===(g||GRADE()));
 const hasGrade=g=>subjs(g).length>0;
 
+/* إصلاح اتّجاه الرموز الرياضيّة واللاتينيّة داخل النصّ العربيّ */
+const BIDI_CH="A-Za-z0-9√±+\\-−=×÷*()\\[\\]{}/²³⁴⁰¹⁻ⁿᵐ₀₁₂₃₄ᵢ.,;:|≤≥≠≈∈∉∪∩⊂°π∞'’^ℕℤℚℝ𝔻⃗%";
+const BIDI_RE=new RegExp("["+BIDI_CH+" ]*[A-Za-z√±+−=×÷*/²³⁻≤≥≠≈∈∉∪∩⊂π∞|^ℕℤℚℝ𝔻⃗]["+BIDI_CH+" ]*","gu");
+const DIR=h=>/[\u0600-\u06FF]/.test(String(h))?"rtl":"auto";
+function bidi(h){h=String(h==null?"":h);if(!/[؀-ۿ]/.test(h))return h;
+ return h.split(/(<\/?[a-zA-Z][^>]*>)/).map(p=>p.charAt(0)==="<"&&/^<\/?[a-zA-Z]/.test(p)?p:p.replace(BIDI_RE,m=>{let a=m.match(/^[ :;,.]*/)[0],r=m.slice(a.length),b=r.match(/[ .,;:]*$/)[0];const t=r.slice(0,r.length-b.length);if(!t||/^[\d.,:; ]+$/.test(t))return m;return a+'<bdi dir="ltr"'+(t.length<=28?' style="white-space:nowrap"':'')+'>'+t+'</bdi>'+b})).join("")}
 /* بناء الدروس من البيانات */
 SUBJECTS.forEach(s=>{
   s.units.forEach((u,ui)=>{
@@ -243,7 +249,7 @@ function paneVideo(p,s,l){
 function paneLearn(p,s,l){
  let html="";let cards=l.cards;
  if(l.kind==="قراءة"&&cards.length){const c=cards[0];html+=`<div class="textbox"><h3>${c[0]} ${c[1]}</h3><div dir="auto">${c[2]}</div><button class="spk" id="readall" style="margin-top:8px">🔊 اقرأ لي النص</button></div>`;cards=cards.slice(1)}
- html+=`<div class="cards">${cards.map(([e,h,t],k)=>`<div class="lcard" style="animation-delay:${k*0.1}s"><div class="lem">${e}</div><h3 dir="auto">${h}</h3><div class="lp" dir="auto">${t}</div><button class="spk" data-k="${k}">🔊 استمع</button></div>`).join("")}</div>
+ html+=`<div class="cards">${cards.map(([e,h,t],k)=>`<div class="lcard" style="animation-delay:${k*0.1}s"><div class="lem">${e}</div><h3 dir="${DIR(h)}">${bidi(h)}</h3><div class="lp" dir="${DIR(t)}">${bidi(t)}</div><button class="spk" data-k="${k}">🔊 استمع</button></div>`).join("")}</div>
  <div class="center"><button class="cbtn main" id="toquiz">✏️ هيّا نتمرّن!</button></div>`;
  if(l.kind==="قراءة")html+=`<p class="note">📖 نص مشابه لنص الكتاب كتبه زمورة سكول بأسلوبه للتدرّب على القراءة والفهم.</p>`;
  p.innerHTML=html;
@@ -257,8 +263,8 @@ function paneQuiz(p,s,l){
  function ask(){
   if(k>=qs.length)return end();const it=qs[k];
   p.innerHTML=`<div class="qbox"><div class="qtop"><span>السؤال ${k+1} من ${qs.length}</span><span>⭐ ${score}</span></div><div class="bar"><i style="width:${k/qs.length*100}%"></i></div>
-  <h2 class="qq" dir="auto">${it.q} ${it.sp?`<button class="spk" id="qsp">🔊 استمع</button>`:""}</h2>
-  <div class="opts">${it.opts.map((o,j)=>`<button class="opt" data-j="${j}" dir="auto">${o}</button>`).join("")}</div><div id="fb"></div></div>`;
+  <h2 class="qq" dir="${DIR(it.q)}">${bidi(it.q)} ${it.sp?`<button class="spk" id="qsp">🔊 استمع</button>`:""}</h2>
+  <div class="opts">${it.opts.map((o,j)=>`<button class="opt" data-j="${j}" dir="${DIR(o)}">${bidi(o)}</button>`).join("")}</div><div id="fb"></div></div>`;
   if(it.sp){const f=()=>say(it.sp,s.lang);$("#qsp",p).onclick=f;f()}else if(s.young){say(speakable(it.q),s.lang)}
   p.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
    const good=it.opts[b.dataset.j]===it.ans;
