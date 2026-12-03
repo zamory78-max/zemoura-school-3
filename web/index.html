@@ -362,14 +362,16 @@ body.young .qq{font-size:28px}
   var box = null, timer = null, info = null;
   function css(el, o) { for (var k in o) el.style[k] = o[k]; return el; }
   function mk(tag, text, st) { var e = document.createElement(tag); if (text) e.textContent = text; if (st) css(e, st); return e; }
-  function lock() {
+  function lock(left) {
     if (box) return;
+    var trial = left !== undefined;
     box = mk("div", null, { position: "fixed", left: 0, top: 0, right: 0, bottom: 0, zIndex: 2147483647, background: "#0b1626", color: "#eaf1fb",
       display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "24px", boxSizing: "border-box",
       fontFamily: "system-ui,Tahoma,sans-serif", direction: "rtl", overflow: "auto" });
     box.id = "zlic-lock";
     box.appendChild(mk("div", NAME, { fontSize: "20px", color: "#9fb3cc", marginBottom: "6px" }));
-    box.appendChild(mk("div", "انتهت الفترة التجريبية", { fontSize: "30px", fontWeight: "800", marginBottom: "12px" }));
+    box.appendChild(mk("div", trial ? "تفعيل التطبيق" : "انتهت الفترة التجريبية", { fontSize: "30px", fontWeight: "800", marginBottom: "12px" }));
+    if (trial) box.appendChild(mk("div", "متبقّي من التجربة المجانية: " + left + (left === 1 ? " يوم" : " أيام"), { fontSize: "15px", color: "#f2b84b", marginBottom: "8px" }));
     box.appendChild(mk("div", "اضغط «طلب التفعيل» وسيُفعَّل جهازك بعد موافقة البائع", { fontSize: "16px", color: "#9fb3cc", marginBottom: "14px" }));
     box.appendChild(mk("div", pretty(deviceCode()), { fontSize: "38px", fontWeight: "800", color: "#f2b84b", direction: "ltr", letterSpacing: "2px", marginBottom: "16px" }));
     var inp = mk("input", null, { fontSize: "18px", padding: "12px", borderRadius: "10px", border: "1px solid #2b4466", background: "#13243b", color: "#fff", width: "min(320px,90%)", textAlign: "center", marginBottom: "10px" });
@@ -389,6 +391,11 @@ body.young .qq{font-size:28px}
         else info.textContent = "تعذّر الاتصال بالإنترنت";
       });
     };
+    if (trial) {
+      var x = mk("button", "رجوع للتطبيق", { marginTop: "18px", fontSize: "15px", padding: "9px 20px", borderRadius: "10px", border: "1px solid #2b4466", background: "transparent", color: "#9fb3cc", cursor: "pointer" });
+      x.onclick = function () { unlock(); };
+      box.appendChild(x);
+    }
     (document.body || document.documentElement).appendChild(box);
     if (!timer) timer = setInterval(function () { sync().then(check); }, 8000);
   }
@@ -396,6 +403,15 @@ body.young .qq{font-size:28px}
     if (box && box.parentNode) box.parentNode.removeChild(box);
     box = null; if (timer) { clearInterval(timer); timer = null; }
   }
+  var chip = null;
+  function showChip(left) {
+    if (chip) return;
+    chip = mk("button", "🔑 تفعيل", { position: "fixed", bottom: "10px", left: "10px", zIndex: 2147483645, background: "rgba(11,22,38,.88)", color: "#f2b84b",
+      border: "1px solid rgba(242,184,75,.5)", padding: "7px 13px", borderRadius: "99px", fontSize: "13px", fontWeight: "700", fontFamily: "system-ui,Tahoma,sans-serif", direction: "rtl", cursor: "pointer", opacity: ".85" });
+    chip.onclick = function () { lock(status().left || left); };
+    (document.body || document.documentElement).appendChild(chip);
+  }
+  function hideChip() { if (chip && chip.parentNode) chip.parentNode.removeChild(chip); chip = null; }
   var pill = null;
   function showTrial(left) {
     if (pill || g(P + "pill") === String(left)) return;
@@ -407,7 +423,7 @@ body.young .qq{font-size:28px}
   }
   function check() {
     var st = status();
-    if (st.s === "EXPIRED") lock(); else { unlock(); if (st.s === "TRIAL") showTrial(st.left); }
+    if (st.s === "EXPIRED") { hideChip(); lock(); } else if (st.s === "TRIAL") { if (!box) showChip(st.left); showTrial(st.left); } else { unlock(); hideChip(); }
   }
   function start() {
     check();
