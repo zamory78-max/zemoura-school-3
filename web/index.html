@@ -290,6 +290,136 @@ body.young .qq{font-size:28px}
 <body>
 <div class="wrap" id="app"></div>
 <div id="owlmsg"><span class="o"></span><b></b></div>
+<script id="zlic">
+/* Zemoura licence (web / Capacitor / Electron) — school3 */
+(function () {
+  "use strict";
+  var APP = "school3", NAME = "زمورة سكول 3", TRIAL_DAYS = 5;
+  var SERVER = "https://zemoura-lic.zamory78.workers.dev";
+  var PUB = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE+sSif8CyRsQpaHBbopr/9x0RapD8fN8DUDPDuwPt5a5nLFQw9i11urIQWVWGriRvDnVH+K7FXXw8BP64MyjVFg==";
+  var GRACE = 7 * 864e5, SKEW = 3 * 864e5, DAY = 864e5;
+  var mem = {};
+  function g(k) { try { var v = window.localStorage.getItem(k); return v === null ? (mem[k] || null) : v; } catch (e) { return mem[k] || null; } }
+  function s(k, v) { mem[k] = String(v); try { window.localStorage.setItem(k, String(v)); } catch (e) {} }
+  var P = "zl_" + APP + "_";
+
+  function now() {
+    var t = Math.max(Date.now(), +g(P + "seen") || 0);
+    s(P + "seen", t); return t;
+  }
+  function deviceCode() {
+    var d = g("zl_dev");
+    if (!d || !/^[0-9A-F]{8}$/.test(d)) {
+      var a = new Uint8Array(4);
+      try { (window.crypto || window.msCrypto).getRandomValues(a); } catch (e) { for (var i = 0; i < 4; i++) a[i] = Math.floor(Math.random() * 256); }
+      d = Array.prototype.map.call(a, function (b) { return ("0" + b.toString(16)).slice(-2); }).join("").toUpperCase();
+      s("zl_dev", d);
+    }
+    return d;
+  }
+  function pretty(c) { return c.slice(0, 4) + "-" + c.slice(4); }
+  function trialStart() {
+    var t = +g(P + "t0") || 0;
+    if (!t) { t = now(); s(P + "t0", t); }
+    return t;
+  }
+  function status() {
+    var st = g(P + "o_state"), until = +g(P + "o_until") || 0, chk = +g(P + "o_chk") || 0, t = now();
+    if (st === "revoked") return { s: "EXPIRED" };
+    if (st === "active" && (until === 0 || t < until) && t - chk < GRACE) return { s: "LICENSED", until: until };
+    var left = TRIAL_DAYS - Math.floor((t - trialStart()) / DAY);
+    return left > 0 ? { s: "TRIAL", left: left } : { s: "EXPIRED" };
+  }
+
+  function b64(str) { var b = atob(str), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+  function verify(msg, sig) {
+    var subtle = window.crypto && window.crypto.subtle;
+    if (!subtle) return Promise.resolve(true);          // سياق غير آمن: لا نقفل المستخدم
+    return subtle.importKey("spki", b64(PUB), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"])
+      .then(function (k) { return subtle.verify({ name: "ECDSA", hash: "SHA-256" }, k, b64(sig), new TextEncoder().encode(msg)); })
+      .catch(function () { return false; });
+  }
+  /** يعيد: none / pending / active / revoked / CLOCK / null (فشل الاتصال) */
+  function sync(name) {
+    var code = deviceCode();
+    s(P + "o_try", Date.now());
+    var p = name != null
+      ? fetch(SERVER + "/req", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ app: APP, code: code, name: name }) })
+      : fetch(SERVER + "/status?app=" + APP + "&code=" + code);
+    return p.then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || j.code !== code) return null;
+      var id = APP === "launcher" ? code : APP + ":" + code;
+      return verify(id + "|" + j.state + "|" + j.until + "|" + j.ts, j.sig).then(function (ok) {
+        if (!ok) return null;
+        if (Math.abs(Date.now() - j.ts) > SKEW) return "CLOCK";
+        s(P + "o_state", j.state); s(P + "o_until", j.until); s(P + "o_chk", now());
+        return j.state;
+      });
+    }).catch(function () { return null; });
+  }
+
+  // ---------- الواجهة ----------
+  var box = null, timer = null, info = null;
+  function css(el, o) { for (var k in o) el.style[k] = o[k]; return el; }
+  function mk(tag, text, st) { var e = document.createElement(tag); if (text) e.textContent = text; if (st) css(e, st); return e; }
+  function lock() {
+    if (box) return;
+    box = mk("div", null, { position: "fixed", left: 0, top: 0, right: 0, bottom: 0, zIndex: 2147483647, background: "#0b1626", color: "#eaf1fb",
+      display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "24px", boxSizing: "border-box",
+      fontFamily: "system-ui,Tahoma,sans-serif", direction: "rtl", overflow: "auto" });
+    box.id = "zlic-lock";
+    box.appendChild(mk("div", NAME, { fontSize: "20px", color: "#9fb3cc", marginBottom: "6px" }));
+    box.appendChild(mk("div", "انتهت الفترة التجريبية", { fontSize: "30px", fontWeight: "800", marginBottom: "12px" }));
+    box.appendChild(mk("div", "اضغط «طلب التفعيل» وسيُفعَّل جهازك بعد موافقة البائع", { fontSize: "16px", color: "#9fb3cc", marginBottom: "14px" }));
+    box.appendChild(mk("div", pretty(deviceCode()), { fontSize: "38px", fontWeight: "800", color: "#f2b84b", direction: "ltr", letterSpacing: "2px", marginBottom: "16px" }));
+    var inp = mk("input", null, { fontSize: "18px", padding: "12px", borderRadius: "10px", border: "1px solid #2b4466", background: "#13243b", color: "#fff", width: "min(320px,90%)", textAlign: "center", marginBottom: "10px" });
+    inp.placeholder = "اسمك (اختياري)"; inp.maxLength = 60;
+    box.appendChild(inp);
+    var btn = mk("button", "طلب التفعيل", { fontSize: "19px", fontWeight: "800", padding: "13px 28px", border: 0, borderRadius: "12px", background: "#f2b84b", color: "#2a1c00", cursor: "pointer" });
+    box.appendChild(btn);
+    info = mk("div", "", { marginTop: "14px", fontSize: "16px", minHeight: "24px" });
+    box.appendChild(info);
+    btn.onclick = function () {
+      info.textContent = "جارٍ إرسال الطلب…";
+      sync(inp.value.trim()).then(function (r) {
+        if (r === "active") check();
+        else if (r === "pending") info.textContent = "تم إرسال الطلب ✓ أبقِ هذه الصفحة مفتوحة وسيُفعَّل الجهاز بعد موافقة البائع";
+        else if (r === "revoked") info.textContent = "هذا الجهاز موقوف، تواصل مع البائع";
+        else if (r === "CLOCK") info.textContent = "تحقق من التاريخ والوقت في جهازك ثم أعد المحاولة";
+        else info.textContent = "تعذّر الاتصال بالإنترنت";
+      });
+    };
+    (document.body || document.documentElement).appendChild(box);
+    if (!timer) timer = setInterval(function () { sync().then(check); }, 8000);
+  }
+  function unlock() {
+    if (box && box.parentNode) box.parentNode.removeChild(box);
+    box = null; if (timer) { clearInterval(timer); timer = null; }
+  }
+  var pill = null;
+  function showTrial(left) {
+    if (pill || g(P + "pill") === String(left)) return;
+    s(P + "pill", left);
+    pill = mk("div", "تجربة مجانية: متبقّي " + left + (left === 1 ? " يوم" : " أيام"), { position: "fixed", bottom: "10px", left: "50%", transform: "translateX(-50%)",
+      zIndex: 2147483646, background: "rgba(11,22,38,.92)", color: "#f2b84b", padding: "6px 14px", borderRadius: "99px", fontSize: "13px", fontFamily: "system-ui,Tahoma,sans-serif", direction: "rtl", pointerEvents: "none" });
+    (document.body || document.documentElement).appendChild(pill);
+    setTimeout(function () { if (pill && pill.parentNode) pill.parentNode.removeChild(pill); }, 6000);
+  }
+  function check() {
+    var st = status();
+    if (st.s === "EXPIRED") lock(); else { unlock(); if (st.s === "TRIAL") showTrial(st.left); }
+  }
+  function start() {
+    check();
+    var last = +g(P + "o_try") || 0;
+    if (status().s !== "TRIAL" || Date.now() - last > 3600e3) sync().then(check);
+    setInterval(check, 60000);
+  }
+  window.__zlic = { status: status, sync: sync, deviceCode: deviceCode, _p: P };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+
+</script>
 <script src="data/core.js"></script>
 <script src="data/g0_core.js"></script>
 <script src="data/m_core.js"></script><script src="data/s_core.js"></script><script src="data/s1_ar.js"></script><script src="data/s1_ma.js"></script><script src="data/s1_sci.js"></script><script src="data/s1_more.js"></script><script src="data/s1_lang.js"></script><script src="data/s1x_ar.js"></script><script src="data/s1x_ma.js"></script><script src="data/s1x_sci.js"></script><script src="data/s1x_more.js"></script><script src="data/s1x_lang.js"></script><script src="data/s1y_ar.js"></script><script src="data/s1y_sci.js"></script><script src="data/s1y_more.js"></script><script src="data/s1y_lang.js"></script><script src="data/s2_ma.js"></script><script src="data/s2_sci.js"></script><script src="data/s2_ar.js"></script><script src="data/s2_philo.js"></script><script src="data/s2_more.js"></script><script src="data/s2_lang.js"></script><script src="data/s2y_ar.js"></script><script src="data/s2y_sci.js"></script><script src="data/s2y_more.js"></script><script src="data/s2y_lang.js"></script><script src="data/s2z_sci.js"></script><script src="data/s2z_more.js"></script><script src="data/s2z_pdf.js"></script>
