@@ -1,0 +1,47 @@
+/* زمورة سكول 3 — 1AS إنجليزية: الوحدة 3 Our findings show (الفصل الثاني) */
+(function(){
+var P=P0,ADD=P.ADD;
+function EN(t,ic,kind,o,q,g){var c=[["🎯","Goal",o.goal]];o.exp.forEach(function(e){c.push([e[2]||"📘",e[0],e[1]]);});o.ex.forEach(function(e,i){c.push(["✏️","Example "+(i+1),"<b>"+e[0]+"</b><br>"+e[1]]);});c.push(["⚠️","Common mistake",o.err],["📝","Remember",o.sum]);return P.L(t,ic,kind,c,q,g);}
+ADD(["s1_en_st","s1_en_lt"],2,[
+EN("Carrying out a survey: steps and questions","📋","skills",{goal:"Plan a survey and write clear questions.",
+ exp:[["Steps","choose a topic, write questions, choose a sample (who you ask), collect answers, count the results, present them."],["Closed questions","Yes/No or a choice: Do you like football? Which sport do you prefer: football, tennis or swimming?"],["Open questions","free answers: Why do you read? What would you change in your school?"],["Useful words","a respondent (the person who answers), a sample, a questionnaire, a result, a finding."]],
+ ex:[["Write a closed question about sleep.","Do you sleep more than eight hours a night? Yes / No."]],
+ err:"Asking a question that suggests the answer, like “Don’t you agree that homework is boring?”.",sum:"A good survey has a clear topic, simple questions and a fair sample."},
+ [["The people who answer a survey are …",["respondents","inventors","authors"]],["A closed question has …",["fixed answers","free answers","no answers"]],["The group of people asked is the …",["sample","pie chart","title"]]],["o","Order the survey steps",["Choose a topic","Write the questions","Ask the sample","Count the answers","Present the results"]]),
+EN("Quantifiers: all, most, some, a few, none","🔢","grammar",{goal:"Describe how many people did something.",
+ exp:[["Order of quantity","all (100%) > most (over 50%) > many > some > a few > hardly any > none (0%)."],["With countable nouns","Many students walk to school. A few students come by car."],["With uncountable nouns","Most of the time, little money, some water."],["Of + pronoun","Most of them, some of us, none of the pupils."]],
+ ex:[["70% of the class likes maths. Report it.","Most of the students like maths."]],
+ err:"Using “most” for 30% — it means more than half.",sum:"Choose the quantifier that matches the percentage."},
+ [["90% of students agree: ",["Most students agree","A few students agree","No student agrees"]],["0% means …",["none","some","all"]],["“Most” means …",["more than half","less than half","nobody"]]],["o","Order from the biggest to the smallest",["All","Most","Some","A few","None"]]),
+EN("Fractions, percentages and proportions","➗","vocabulary",{goal:"Say fractions and percentages correctly.",
+ exp:[["Fractions","1/2 = a half; 1/4 = a quarter; 3/4 = three quarters; 1/3 = a third."],["Percentages","25% = twenty-five per cent; 50% = fifty per cent; 100% = one hundred per cent."],["Proportion words","a majority, a minority, double, triple, the whole."],["In a sentence","Half of the students (50%) prefer summer. A quarter of them like winter."]],
+ ex:[["Write 75% as a fraction in words.","Three quarters."]],
+ err:"Writing “percents” with an s; we say “per cent”.",sum:"1/4 = 25%, 1/2 = 50%, 3/4 = 75%."},
+ [["25% = …",["a quarter","a half","a third"]],["50% = …",["a half","a quarter","three quarters"]],["Opposite of majority:",["minority","half","whole"]]],["m",[["a quarter","25%"],["a half","50%"],["three quarters","75%"],["the whole","100%"]]]),
+EN("Comparatives and superlatives in reports","⚖️","grammar",{goal:"Compare survey results.",
+ exp:[["Comparative","short adjective + -er than: taller than; long adjective: more popular than; less common than."],["Superlative","the + -est: the tallest; the most popular; the least common."],["Irregular","good → better → the best; bad → worse → the worst; far → farther."],["As … as","Football is as popular as basketball. (equal)"]],
+ ex:[["Compare: football 60%, tennis 20%.","Football is more popular than tennis."]],
+ err:"Using “more” with a short adjective: “more big”.",sum:"-er than / more … than; the -est / the most …."},
+ [["Tennis is ___ than football here.",["less popular","popularer","most popular"]],["good → …",["better","gooder","more good"]],["Equal comparison:",["as popular as","more popular","the most popular"]]]),
+EN("Describing graphs, charts and tables","📈","skills",{goal:"Describe the information in a chart.",
+ exp:[["Types","a pie chart (parts of a whole), a bar chart (compare), a line graph (change over time), a table."],["Verbs of change","rise, increase, grow ↑ ; fall, drop, decrease ↓ ; stay stable, remain the same →."],["Adverbs","sharply (fast), slightly (a little), steadily (regularly)."],["Model sentence","The number of readers rose sharply from 20% in 2020 to 45% in 2024."]],
+ ex:[["Describe: 50% in May → 30% in June.","The percentage fell sharply from 50% in May to 30% in June."]],
+ err:"Forgetting “from … to …” or using the wrong preposition.",sum:"Say what changed, how fast, and give the numbers."},
+ [["A graph that shows change over time:",["line graph","pie chart","table"]],["“Increase” means …",["go up","go down","stay"]],["Fast change:",["sharply","slightly","slowly"]]],["s",["goes up","goes down"],[["rise",0],["fall",1],["increase",0],["drop",1],["grow",0],["decrease",1]]]),
+EN("Reporting results: writing a short report","📝","writing",{goal:"Write a short report on a survey.",
+ exp:[["Introduction","The aim of this survey was to find out how students spend their free time."],["Body","Most students (60%) watch TV. A few (10%) read books. Nobody plays chess."],["Conclusion","In conclusion, the survey shows that students prefer…"],["Linkers","firstly, secondly, however, whereas, in conclusion."]],
+ ex:[["Start a report on sports.","The aim of this survey was to find out which sports students prefer."]],
+ err:"Giving opinions instead of results; a report states facts.",sum:"Aim, results with numbers, conclusion."},
+ [["The first part of a report is the …",["introduction","conclusion","title only"]],["“In conclusion” opens the …",["last part","first part","table"]],["A report states …",["facts","feelings","jokes"]]],["o","Order the report",["The aim of this survey was…","Most students (60%)…","However, a few students…","In conclusion…"]]),
+EN("Expressing contrast: whereas, while, however","↔️","grammar",{goal:"Contrast two results.",
+ exp:[["whereas / while","join two opposite ideas: 60% like tea, whereas 40% prefer coffee."],["however","starts a new sentence, with a comma: Boys prefer sport. However, girls prefer reading."],["but","simple link: I like tea but she likes coffee."],["on the other hand","gives the other side."]],
+ ex:[["Join: Boys 70% sport; girls 30% sport.","70% of boys like sport, whereas only 30% of girls do."]],
+ err:"Writing “However” in the middle of a sentence without a full stop before it.",sum:"whereas/while inside a sentence; however starts a new one."},
+ [["“Whereas” expresses …",["contrast","cause","time"]],["Correct punctuation:",["Boys like sport. However, girls like art.","Boys like sport however girls like art.","Boys like sport, however, girls like art."]],["Another word for “while” (contrast):",["whereas","because","so"]]]),
+EN("Giving advice from findings: should, ought to, had better","💬","grammar",{goal:"Give advice based on results.",
+ exp:[["should","The survey shows students are tired; they should sleep earlier."],["ought to","a little more formal: Teachers ought to give less homework."],["had better","strong warning: You had better revise tonight."],["Negative","should not (shouldn’t): You shouldn’t waste time on your phone."]],
+ ex:[["Advise: 80% of pupils eat no breakfast.","Pupils should eat breakfast every morning."]],
+ err:"Saying “should to go” — after should we use the bare verb.",sum:"should / ought to + base verb."},
+ [["Students ___ sleep earlier.",["should","should to","must to"]],["“Had better” is …",["a strong advice","a past","a question"]],["Negative of should:",["shouldn’t","don’t should","not should"]]])
+]);
+})();
