@@ -431,7 +431,8 @@ body.young .qq{font-size:28px}
     if (status().s !== "TRIAL" || Date.now() - last > 3600e3) sync().then(check);
     setInterval(check, 60000);
   }
-  window.__zlic = { status: status, sync: sync, deviceCode: deviceCode, _p: P };
+  window.__zlic = { status: status, sync: sync, deviceCode: deviceCode, _p: P,
+    open: function () { var st = status(); if (st.s === "TRIAL") lock(st.left); else if (st.s === "EXPIRED") lock(); } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
 

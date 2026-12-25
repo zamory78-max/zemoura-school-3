@@ -107,6 +107,7 @@ function voiceSettings(){
  ${["ar","fr","en"].map(sel).join("")}
  <label class="vrow"><b>السرعة</b><input type="range" id="rate" min="0.6" max="1.3" step="0.05" value="${ST.rate||1}"><span id="rv">${Math.round((ST.rate||1)*100)}%</span></label>
  <p class="note">💡 الأصوات التي في اسمها Natural أو Online أو Google هي الأوضح.</p>
+ ${(()=>{const z=window.__zlic;if(!z||!z.status)return "";const st=z.status();return `<div class="vrow" style="justify-content:space-between"><b>🔑 الترخيص</b><span>${st.s==="LICENSED"?"مفعّل ✓":st.s==="TRIAL"?"تجربة: بقي "+st.left+" يوم":"منتهية"}</span>${st.s==="LICENSED"?"":`<button class="pill" type="button" id="reqact">📨 طلب التفعيل</button>`}</div>`})()}
  <div class="center"><button class="cbtn main" id="okv">حفظ ✔</button></div></div>`;
  document.body.appendChild(m);
  const T={ar:"مرحباً، أنا روفيدة. هيّا نتعلّم معاً!",fr:"Bonjour, je m'appelle Rofaida.",en:"Hello, my name is Rofaida."};
@@ -115,6 +116,7 @@ function voiceSettings(){
  m.querySelectorAll("[data-help]").forEach(b=>b.onclick=()=>{m.remove();voiceHelp(b.dataset.help)});
  const r=m.querySelector("#rate");r.oninput=()=>{ST.rate=+r.value;m.querySelector("#rv").textContent=Math.round(ST.rate*100)+"%";save()};
  m.querySelector("#okv").onclick=()=>{save();m.remove()};
+ const ra=m.querySelector("#reqact");if(ra)ra.onclick=()=>{m.remove();window.__zlic.open()};
 }
 function logo(px,cls){return `<span class="rlogo ${cls||""}" style="--s:${px}px" aria-label="روفيدة"><i class="rl-c">🎓</i><b>روفيدة</b><i class="rl-s">📚</i></span>`}
 
